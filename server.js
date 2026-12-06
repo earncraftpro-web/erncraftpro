@@ -7,11 +7,12 @@
  * ==========================================================================*/
 
 'use strict';
+const Database = require('better-sqlite3');
 
 const CONFIG = {
-  BOT_TOKEN: '9285520861:AAF4MZeRVn4nzO9zfhmwddpq1PZOiWof-N8',
-  BOT_USERNAME: 'EarnCraftEtBot',
-  WEBAPP_URL: 'https://your-deployed-domain.com',
+  BOT_TOKEN: '9292825924:AAF8UqduTlCIs1gWJGzesNA4wZnswizzC8M',
+  BOT_USERNAME: '@EARNCRAFTPRO_bot',
+  WEBAPP_URL: 'https://onrender.com',
   ADMIN_TELEGRAM_ID:6431033307 ,
   ADSGRAM_BLOCK_ID: 'PASTE_YOUR_ADSGRAM_BLOCK_ID_HERE',
   PORT: process.env.PORT || 3000,
