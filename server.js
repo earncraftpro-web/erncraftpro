@@ -8,17 +8,22 @@
 
 'use strict';
 const Database = require('better-sqlite3');
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const TelegramBot = require('node-telegram-bot-api');
 
 const CONFIG = {
   BOT_TOKEN: '9292825924:AAF8UqduTlCIs1gWJGzesNA4wZnswizzC8M',
-  BOT_USERNAME: '@EARNCRAFTPRO_bot',
+  BOT_USERNAME: 'EARNCRAFTPRO_bot',
   WEBAPP_URL: 'https://onrender.com',
   ADMIN_TELEGRAM_ID:6431033307 ,
   ADSGRAM_BLOCK_ID: 'PASTE_YOUR_ADSGRAM_BLOCK_ID_HERE',
   PORT: process.env.PORT || 3000,
   // ---- Official channel join reward ----
   OFFICIAL_CHANNEL_URL: 'https://t.me/EarnCraftProOfficial',
-  OFFICIAL_CHANNEL_ID: '@EarnCraftProOfficial',
+  OFFICIAL_CHANNEL_ID: 'EarnCraftProOfficial',
   CHANNEL_JOIN_REWARD_ETB: 1,   // USD
   // ---- Withdrawal / milestone rules ----
   MIN_WITHDRAW_ETB: 15.38,   // USD
