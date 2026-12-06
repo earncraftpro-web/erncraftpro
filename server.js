@@ -13,6 +13,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const TelegramBot = require('node-telegram-bot-api');
+const app = express();
 
 const CONFIG = {
   BOT_TOKEN: '9292825924:AAF8UqduTlCIs1gWJGzesNA4wZnswizzC8M',
@@ -413,18 +414,6 @@ app.get('/api/config-extended', (req, res) => {
   return user;
 }
 
-/* ---- ADDED: post-spin commission hook (parallel route, additive only) ---- */
-app.post('/api/spin/commission', auth, (req, res) => {
-  try {
-    const amount = Number(req.body.amount || 0);
-    if (amount > 0) awardReferralCommissionEarnCraft(req.user.telegram_id, 'spin', amount);
-    res.json({ ok: true });
-  } catch (err) {
-    console.error('[SPIN COMMISSION ERROR]', err);
-    res.status(500).json({ ok: false, error: 'SPIN_COMM_FAILED' });
-  }
-});
-/* ---- END ADDED ---- */
 function publicUser(u) {
   return {
     telegramId: u.telegram_id,
@@ -1127,3 +1116,16 @@ process.on('uncaughtException', (err) => {
 process.on('unhandledRejection', (err) => {
   console.error('[UNHANDLED REJECTION]', err);
 });
+
+/* ---- ADDED: post-spin commission hook (parallel route, additive only) ---- */
+app.post('/api/spin/commission', auth, (req, res) => {
+  try {
+    const amount = Number(req.body.amount || 0);
+    if (amount > 0) awardReferralCommissionEarnCraft(req.user.telegram_id, 'spin', amount);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('[SPIN COMMISSION ERROR]', err);
+    res.status(500).json({ ok: false, error: 'SPIN_COMM_FAILED' });
+  }
+});
+/* ---- END ADDED ---- */
