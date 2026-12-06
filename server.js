@@ -1059,6 +1059,8 @@ app.get('*', (req, res) => {
 /* ============================================================================
  *  TELEGRAM BOT LISTENERS (all guarded)
  * ==========================================================================*/
+const bot = new TelegramBot(CONFIG.BOT_TOKEN, { polling: true });
+
 if (bot) {
   bot.onText(/^\/start(.*)/, async (msg, match) => {
     try {
