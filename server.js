@@ -18,7 +18,7 @@ const app = express();
 const CONFIG = {
   BOT_TOKEN: '9292825924:AAF8UqduTlCIs1gWJGzesNA4wZnswizzC8M',
   BOT_USERNAME: 'EARNCRAFTPRO_bot',
-  WEBAPP_URL: 'https://onrender.com',
+  WEBAPP_URL: 'https://erncraftpro.onrender.com',
   ADMIN_TELEGRAM_ID:6431033307 ,
   ADSGRAM_BLOCK_ID: 'PASTE_YOUR_ADSGRAM_BLOCK_ID_HERE',
   PORT: process.env.PORT || 3000,
