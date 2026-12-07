@@ -23,7 +23,7 @@ const CONFIG = {
   ADSGRAM_BLOCK_ID: 'PASTE_YOUR_ADSGRAM_BLOCK_ID_HERE',
   PORT: process.env.PORT || 3000,
   // ---- Official channel join reward ----
-  OFFICIAL_CHANNEL_URL: 'https://https://t.me/earncraftpro',
+  OFFICIAL_CHANNEL_URL: 'https://t.me/earncraftpro',
   OFFICIAL_CHANNEL_ID: '-1005819404147',
   CHANNEL_JOIN_REWARD_ETB: 1,   // USD
   // ---- Withdrawal / milestone rules ----
