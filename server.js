@@ -284,7 +284,7 @@ function awardReferralCommissionEarnCraft(referredUserId, sourceType, sourceAmou
     const referrer = db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(referrerId);
     if (!referrer) return;
     const pct = Number(getSetting('referral_commission_percent', CONFIG.REFERRAL_COMMISSION_PERCENT));
-    const commission = Math.round(sourceAmount * (pct / 100) * 100) / 100;
+    const commission = Math.round(sourceAmount * (pct / 10) * 10) / 10;
     if (commission <= 0) return;
     db.prepare(`UPDATE users SET balance = balance + ?, commission_earned = commission_earned + ?, updated_at = datetime('now') WHERE telegram_id = ?`)
       .run(commission, commission, referrerId);
@@ -583,7 +583,7 @@ app.get('/api/team/commissions', auth, (req, res) => {
       .all(req.user.telegram_id);
     res.json({
       ok: true,
-      commissionEarned: Math.round((req.user.commission_earned || 0) * 100) / 100,
+      commissionEarned: Math.round((req.user.commission_earned || 0) * 10) / 10,
       commissions: list.map(c => ({
         id: c.id,
         friendName: c.source_user_name || 'Friend',
@@ -610,7 +610,7 @@ app.get('/api/team/commissions', auth, (req, res) => {
       ok: true,
       sliceIndex: chosen.slice_index,
       prizeAmount: chosen.prize_amount,
-      newBalance: Math.round(updated.balance * 100) / 100,
+      newBalance: Math.round(updated.balance * 10) / 10,
       newTickets: updated.tickets
     });
   } catch (err) {
