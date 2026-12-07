@@ -8,7 +8,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-<script src='//libtl.com/sdk.js' data-zone='12437546' data-sdk='show_12437546'></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <style>
   :root {
     --bg: #120624;
@@ -304,7 +304,7 @@
     <div class="glass p-4 mb-3">
       <div class="flex items-center justify-between mb-2">
         <div class="font-bold text-sm" data-i18n="tasksToday">Today's Tasks</div>
-        <div class="font-extrabold gold-text"><span id="tasksDone">0</span> / 100</div>
+        <div class="font-extrabold gold-text"><span id="tasksDone">0</span> / <span id="tasksLimit">15</span></div>
       </div>
       <div class="progress-track mb-2"><div id="tasksProgress" class="progress-fill" style="width:0%"></div></div>
       <div class="text-[11px]" style="color: var(--muted);" data-i18n="tasksReset">Resets every 24 hours</div>
@@ -437,8 +437,8 @@ const state = {
     minWithdrawEtb: 15.38,
     minReferrals: 8,
     minTasks: 100,
-    dailyTaskLimit: 100,
-    officialChannelUrl: 'https://t.me/EarnCraftProOfficial',
+    dailyTaskLimit: 15,
+    officialChannelUrl: 'https://t.me/earncraftpro',
     channelJoinRewardEtb: 1,
     milestoneEvery: 10,
     milestoneBonusTickets: 5,
@@ -801,8 +801,8 @@ function offlineMock(path, body, method) {
       minWithdrawEtb: 15.38,
       minReferrals: 8,
       minTasks: 100,
-      dailyTaskLimit: 100,
-      officialChannelUrl: 'https://t.me/EarnCraftProOfficial',
+      dailyTaskLimit: 15,
+      officialChannelUrl: 'https://t.me/earncraftpro',
       channelJoinRewardEtb: 1,
       milestoneEvery: 10,
       milestoneBonusTickets: 5,
@@ -972,13 +972,12 @@ function offlineMock(path, body, method) {
       e.code = 'ALREADY_CLAIMED';
       throw e;
     }
-    d.channelJoinClaimed = true;
-    d.balance += 1;
-    saveOffline(d);
-    return { ok: true, rewardEtb: 1, newBalance: Math.round(d.balance * 100) / 100 };
+    const e2 = new Error('OFFLINE');
+    e2.code = 'OFFLINE';
+    throw e2;
   }
   if (path === '/api/channel/link') {
-    return { ok: true, url: 'https://t.me/EarnCraftProOfficial', rewardEtb: 1 };
+    return { ok: true, url: 'https://t.me/earncraftpro', rewardEtb: 1 };
   }
   if (path === '/api/admin/stats') {
     return {
@@ -1207,7 +1206,9 @@ function updateHeader() {
   document.getElementById('statTickets').textContent = u.tickets;
   document.getElementById('statPenalty').textContent = u.penaltyTasks || 0;
   document.getElementById('tasksDone').textContent = u.completedTasksToday;
-  document.getElementById('tasksProgress').style.width = Math.min(100, (u.completedTasksToday / 100) * 100) + '%';
+  const dailyLim = Number(state.config.dailyTaskLimit) || 15;
+  document.getElementById('tasksLimit').textContent = dailyLim;
+  document.getElementById('tasksProgress').style.width = Math.min(100, (u.completedTasksToday / dailyLim) * 100) + '%';
   document.getElementById('adminPanel').style.display = u.isAdmin ? 'block' : 'none';
   const pi = document.getElementById('penaltyInfo');
   if (pi) {
@@ -1474,7 +1475,7 @@ function renderTaskList() {
   if (!u) { container.innerHTML = ''; return; }
   const done = u.completedTasksToday;
   let html = '';
-  for (let i = 1; i <= 100; i++) {
+  for (let i = 1; i <= (Number(state.config.dailyTaskLimit) || 15); i++) {
     if (i <= done) {
       html += `<div class="task-card done">
         <div class="flex items-center gap-2">
@@ -1535,20 +1536,21 @@ async function watchAdTask(taskNumber) {
     }
     haptic('medium');
 
-const showAd = () => {
-// Rewarded Popup
+    const showAd = () => {
+      return new Promise((resolve, reject) => {
+        if (state.adController && !state.isOffline) {
+          state.adController.show().then(() => resolve()).catch((e) => reject(e));
+        } else {
+          const delay = 800 + Math.random() * 700;
+          setTimeout(() => {
+            const skipChance = 0.1;
+            if (Math.random() < skipChance) reject(new Error('AD_SKIPPED'));
+            else resolve();
+          }, delay);
+        }
+      });
+    };
 
-
- return show_12437546('pop').then(() => {
-    // user watch ad till the end or close it in interstitial format
-    // your code to reward user for rewarded format
-}).catch(e => {
-    // user get error during playing ad
-    // do nothing or whatever you want
-})
-};
-
-        
     try {
       await showAd();
       const res = await api('/api/tasks/complete', { taskNumber });
@@ -1750,7 +1752,7 @@ async function channelJoinFlow() {
       return;
     }
     const linkRes = await api('/api/channel/link', {}, 'GET');
-    const url = linkRes.url || 'https://t.me/EarnCraftProOfficial';
+    const url = linkRes.url || 'https://t.me/earncraftpro';
     if (state.tg && state.tg.openTelegramLink) state.tg.openTelegramLink(url);
     else window.open(url, '_blank');
 
@@ -1790,6 +1792,8 @@ async function verifyChannelJoin() {
     haptic('error');
     playError();
     if (err.code === 'ALREADY_CLAIMED') toast(t('channelClaimedMsg'), 2400);
+    else if (err.code === 'NOT_MEMBER') toast('You have not joined the channel yet. Join first, then tap Verify.', 3200);
+    else if (err.code === 'OFFLINE') toast('Cannot verify right now. Open the app from Telegram and try again.', 3200);
     else toast(t('error') + ': ' + (err.code || 'CHECK'), 2400);
   }
 }
@@ -2221,7 +2225,7 @@ async function loadConfig() {
         minWithdrawEtb: res.minWithdrawEtb || 15.38,
         minReferrals: res.minReferrals || 8,
         minTasks: res.minTasks || 100,
-        dailyTaskLimit: res.dailyTaskLimit || 100,
+        dailyTaskLimit: res.dailyTaskLimit || 15,
         officialChannelUrl: res.officialChannelUrl || state.config.officialChannelUrl,
         channelJoinRewardEtb: res.channelJoinRewardEtb || 1,
         milestoneEvery: res.milestoneEvery || 10,
