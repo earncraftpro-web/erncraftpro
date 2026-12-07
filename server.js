@@ -37,7 +37,6 @@ const CONFIG = {
   // ---- Anti-skip penalty ----
   PENALTY_PER_SKIP: 2,
   
-
   // ---- Misc ----
   DAILY_TASK_LIMIT: 100,
   DAILY_SPIN_TICKET_FROM_REF: 1,
@@ -224,9 +223,9 @@ function initDatabase() {
   seedSetting.run('min_referrals', String(CONFIG.MIN_REFERRALS));
   seedSetting.run('min_tasks', String(CONFIG.MIN_TASKS));
   // one-time: raise the stored withdrawal task minimum to 100 on existing databases
-  if (!db.prepare("SELECT 1 FROM settings WHERE key = 'min_tasks_100_applied'").get()) {
+  if (!db.prepare("SELECT 1 FROM settings WHERE key = 'min_tasks_20_applied'").get()) {
     db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('min_tasks', ?)").run(String(CONFIG.MIN_TASKS));
-    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('min_tasks_100_applied', '1')").run();
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('min_tasks_20_applied', '1')").run();
   }
   seedSetting.run('adsgram_block_id', CONFIG.ADSGRAM_BLOCK_ID);
   seedSetting.run('daily_task_limit', String(CONFIG.DAILY_TASK_LIMIT));
