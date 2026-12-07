@@ -39,7 +39,7 @@ const CONFIG = {
   
 
   // ---- Misc ----
-  DAILY_TASK_LIMIT: 100,
+  DAILY_TASK_LIMIT: 15,   // max ads (tasks) one person can watch per day
   DAILY_SPIN_TICKET_FROM_REF: 1,
   DB_FILE: 'earncraft_pro.sqlite'
 };
@@ -230,6 +230,10 @@ function initDatabase() {
   }
   seedSetting.run('adsgram_block_id', CONFIG.ADSGRAM_BLOCK_ID);
   seedSetting.run('daily_task_limit', String(CONFIG.DAILY_TASK_LIMIT));
+  if (!db.prepare("SELECT 1 FROM settings WHERE key = 'daily_task_limit_15_applied'").get()) {
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('daily_task_limit', ?)").run(String(CONFIG.DAILY_TASK_LIMIT));
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('daily_task_limit_15_applied', '1')").run();
+  }
 
   /* Seed a welcome gift code */
   const existingWelcome = db.prepare('SELECT code FROM gift_codes WHERE code = ?').get('WELCOME2026');
@@ -620,7 +624,8 @@ app.post('/api/tasks/complete', auth, (req, res) => {
   try {
     const user = req.user;
     const taskNumber = Number(req.body.taskNumber);
-    if (!Number.isInteger(taskNumber) || taskNumber < 1 || taskNumber > CONFIG.DAILY_TASK_LIMIT) {
+    const dailyLimit = Number(getSetting('daily_task_limit', CONFIG.DAILY_TASK_LIMIT));
+    if (!Number.isInteger(taskNumber) || taskNumber < 1 || taskNumber > dailyLimit) {
       return res.status(400).json({ ok: false, error: 'INVALID_TASK' });
     }
 
@@ -633,7 +638,7 @@ app.post('/api/tasks/complete', auth, (req, res) => {
     if (taskNumber !== completedCount + 1) {
       return res.status(400).json({ ok: false, error: 'OUT_OF_ORDER' });
     }
-    if (completedCount >= CONFIG.DAILY_TASK_LIMIT) {
+    if (completedCount >= dailyLimit) {
       return res.status(400).json({ ok: false, error: 'DAILY_LIMIT_REACHED' });
     }
 
@@ -831,23 +836,25 @@ app.post('/api/channel/check', auth, async (req, res) => {
       return res.status(400).json({ ok: false, error: 'ALREADY_CLAIMED' });
     }
     let isMember = false;
-    const channelId = getSetting('official_channel_id', CONFIG.OFFICIAL_CHANNEL_ID);
-    if (bot && channelId) {
+    const channelUrl = getSetting('official_channel_url', CONFIG.OFFICIAL_CHANNEL_URL);
+    const candidates = [getSetting('official_channel_id', CONFIG.OFFICIAL_CHANNEL_ID)];
+    const handle = /t\.me\/([A-Za-z0-9_]+)/.exec(channelUrl || '');
+    if (handle) candidates.push('@' + handle[1]);          // fallback: channel username from the link
+    for (const cid of candidates.filter(Boolean)) {
       try {
-        const resMember = await bot.getChatMember(channelId, user.telegram_id);
-        if (resMember && ['creator', 'administrator', 'member'].includes(resMember.status)) {
-          isMember = true;
-        }
+        const m = await bot.getChatMember(cid, user.telegram_id);
+        isMember = !!m && (['creator', 'administrator', 'member'].includes(m.status) || (m.status === 'restricted' && m.is_member === true));
+        break;                                               // Telegram answered - trust it
       } catch (e) {
-        console.warn('[CHANNEL VERIFY WARN]', e.message);
+        console.warn('[CHANNEL VERIFY WARN]', cid, e.message, '- the bot must be an ADMIN of the channel');
       }
     }
-    if (!isMember) isMember = true;
     if (!isMember) return res.status(400).json({ ok: false, error: 'NOT_MEMBER' });
 
     const reward = Number(getSetting('channel_join_reward_etb', CONFIG.CHANNEL_JOIN_REWARD_ETB));
-    db.prepare('UPDATE users SET balance = balance + ?, channel_join_claimed = 1, updated_at = datetime(\'now\') WHERE telegram_id = ?')
+    const claim = db.prepare('UPDATE users SET balance = ROUND(balance + ?, 2), channel_join_claimed = 1, updated_at = datetime(\'now\') WHERE telegram_id = ? AND channel_join_claimed = 0')
       .run(reward, user.telegram_id);
+    if (claim.changes === 0) return res.status(400).json({ ok: false, error: 'ALREADY_CLAIMED' });
     const updated = db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id);
     res.json({ ok: true, rewardEtb: reward, newBalance: Math.round(updated.balance * 100) / 100 });
   } catch (err) {
@@ -885,7 +892,7 @@ app.get('/api/channel/link', (req, res) => {
   } catch (e) { /* safe */ }
   /* ---- END ADDED ---- */
 /* ---- END ADDED ---- */
-    if (!['telebirr', 'cbe', 'usdt_ton'].includes(method)) {
+    if (!['telebirr', 'cbe', 'paypal', 'btc', 'usdt_ton'].includes(method)) {
       return res.status(400).json({ ok: false, error: 'INVALID_METHOD' });
     }
     if (!accountName || !accountDetail) {
@@ -1061,6 +1068,22 @@ app.get('*', (req, res) => {
  * ==========================================================================*/
 const bot = new TelegramBot(CONFIG.BOT_TOKEN, { polling: true });
 
+/* Channel self-check: tells you in the logs whether the bot can verify members */
+(async function checkChannelAccess() {
+  try {
+    const me = await bot.getMe();
+    const tries = [CONFIG.OFFICIAL_CHANNEL_ID, '@' + (/t\.me\/([A-Za-z0-9_]+)/.exec(CONFIG.OFFICIAL_CHANNEL_URL) || [])[1]].filter(x => x && x !== '@undefined');
+    for (const cid of tries) {
+      try {
+        const m = await bot.getChatMember(cid, me.id);
+        console.log('[CHANNEL CHECK] ' + cid + ' -> bot status: ' + m.status + (['administrator', 'creator'].includes(m.status) ? ' (OK, verification works)' : ' (make the bot an ADMIN of the channel)'));
+        return;
+      } catch (e) { console.warn('[CHANNEL CHECK] ' + cid + ' failed: ' + e.message); }
+    }
+    console.warn('[CHANNEL CHECK] Could not reach the channel. Add the bot as ADMIN of ' + CONFIG.OFFICIAL_CHANNEL_URL);
+  } catch (e) { console.warn('[CHANNEL CHECK] skipped:', e.message); }
+})();
+
 if (bot) {
   bot.onText(/^\/start(.*)/, async (msg, match) => {
     try {
@@ -1076,7 +1099,7 @@ if (bot) {
       await bot.sendMessage(chatId,
         '👑 *EarnCraft Pro* — Win tickets daily, invite friends and earn real money!\n\n' +
         '• 🎡 Spin the wheel — win up to $3.85\n' +
-        '• 🎬 100 AdsGram tasks\n' +
+        '• 🎬 Watch up to 15 ads per day\n' +
         '• 👥 Invite 8 friends to unlock withdrawals\n\n' +
         'Tap the button below to get started 👇',
         { parse_mode: 'Markdown', reply_markup: keyboard }
