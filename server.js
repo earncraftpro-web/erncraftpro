@@ -23,7 +23,7 @@ const CONFIG = {
   ADSGRAM_BLOCK_ID: 'PASTE_YOUR_ADSGRAM_BLOCK_ID_HERE',
   PORT: process.env.PORT || 3000,
   // ---- Official channel join reward ----
-  OFFICIAL_CHANNEL_URL: 'https://t.me/EarnCraftProOfficial',
+  OFFICIAL_CHANNEL_URL: 'https://t.me/earncraftpro',
   OFFICIAL_CHANNEL_ID: 'EarnCraftProOfficial',
   CHANNEL_JOIN_REWARD_ETB: 1,   // USD
   // ---- Withdrawal / milestone rules ----
@@ -38,13 +38,13 @@ const CONFIG = {
   PENALTY_PER_SKIP: 2,
   
   // ---- Misc ----
-  DAILY_TASK_LIMIT: 100,
+  DAILY_TASK_LIMIT: 20,
   DAILY_SPIN_TICKET_FROM_REF: 1,
   DB_FILE: 'earncraft_pro.sqlite'
 };
  
 /* ---- ADDED: Channel & Rewards additions (do not remove anything above) ---- */
-CONFIG.OFFICIAL_CHANNEL_URL = CONFIG.OFFICIAL_CHANNEL_URL || 'https://t.me/EarnCraftProOfficial';
+CONFIG.OFFICIAL_CHANNEL_URL = CONFIG.OFFICIAL_CHANNEL_URL || 'https://t.me/earncraftpro';
 CONFIG.OFFICIAL_CHANNEL_ID = CONFIG.OFFICIAL_CHANNEL_ID || '@EarnCraftProOfficial';
 CONFIG.CHANNEL_JOIN_REWARD_ETB = CONFIG.CHANNEL_JOIN_REWARD_ETB || 1;
 CONFIG.MILESTONE_EVERY = CONFIG.MILESTONE_EVERY || 10;
