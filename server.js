@@ -29,7 +29,7 @@ const CONFIG = {
   // ---- Withdrawal / milestone rules ----
   MIN_WITHDRAW_ETB: 15.38,   // USD
   MIN_REFERRALS: 8,
-  MIN_TASKS: 100,          // tasks needed to withdraw
+  MIN_TASKS: 10,          // tasks needed to withdraw
   FRIEND_ACTIVE_TASKS: 50, // tasks a friend needs for a referral to count as qualified
   // ---- Task milestone bonus ----
   MILESTONE_EVERY: 10,
@@ -226,7 +226,7 @@ function initDatabase() {
   // one-time: raise the stored withdrawal task minimum to 100 on existing databases
   if (!db.prepare("SELECT 1 FROM settings WHERE key = 'min_tasks_100_applied'").get()) {
     db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('min_tasks', ?)").run(String(CONFIG.MIN_TASKS));
-    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('min_tasks_100_applied', '1')").run();
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('min_tasks_10_applied', '1')").run();
   }
   seedSetting.run('adsgram_block_id', CONFIG.ADSGRAM_BLOCK_ID);
   seedSetting.run('daily_task_limit', String(CONFIG.DAILY_TASK_LIMIT));
@@ -425,7 +425,7 @@ function publicUser(u) {
     firstName: u.first_name,
     lastName: u.last_name,
     photoUrl: u.photo_url,
-    balance: Math.round(u.balance * 100) / 100,
+    balance: Math.round(u.balance * 10) / 10,
     tickets: u.tickets,
     completedTasksToday: u.completed_tasks_today,
     totalTasksCompleted: u.total_tasks_completed,
