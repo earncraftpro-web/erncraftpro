@@ -224,7 +224,7 @@ function initDatabase() {
   seedSetting.run('min_referrals', String(CONFIG.MIN_REFERRALS));
   seedSetting.run('min_tasks', String(CONFIG.MIN_TASKS));
   // one-time: raise the stored withdrawal task minimum to 100 on existing databases
-  if (!db.prepare("SELECT 1 FROM settings WHERE key = 'min_tasks_100_applied'").get()) {
+  if (!db.prepare("SELECT 1 FROM settings WHERE key = 'min_tasks_10_applied'").get()) {
     db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('min_tasks', ?)").run(String(CONFIG.MIN_TASKS));
     db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('min_tasks_10_applied', '1')").run();
   }
