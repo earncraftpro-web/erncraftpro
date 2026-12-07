@@ -22,6 +22,7 @@ const CONFIG = {
   ADMIN_TELEGRAM_ID:6431033307 ,
   ADSGRAM_BLOCK_ID: 'PASTE_YOUR_ADSGRAM_BLOCK_ID_HERE',
   PORT: process.env.PORT || 3000,
+  
   // ---- Official channel join reward ----
   OFFICIAL_CHANNEL_URL: 'https://t.me/earncraftpro',
   OFFICIAL_CHANNEL_ID: 'EarnCraftProOfficial',
@@ -420,7 +421,7 @@ function publicUser(u) {
     firstName: u.first_name,
     lastName: u.last_name,
     photoUrl: u.photo_url,
-    balance: Math.round(u.balance * 100) / 100,
+    balance: Math.round(u.balance * 10) / 10,
     tickets: u.tickets,
     completedTasksToday: u.completed_tasks_today,
     totalTasksCompleted: u.total_tasks_completed,
