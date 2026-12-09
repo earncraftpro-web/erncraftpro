@@ -1750,8 +1750,7 @@ async function channelJoinFlow() {
       toast(t('channelClaimedMsg'), 2200);
       return;
     }
-    const linkRes = await api('/api/channel/link', {}, 'GET');
-    const url = linkRes.url || 'https://t.me/earncraftpro';
+    const url = 'https://t.me/earncraftpro';
     if (state.tg && state.tg.openTelegramLink) state.tg.openTelegramLink(url);
     else window.open(url, '_blank');
 
