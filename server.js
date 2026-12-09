@@ -29,7 +29,7 @@ const CONFIG = {
   // ---- Withdrawal / milestone rules ----
   MIN_WITHDRAW_ETB: 15.38,   // USD
   MIN_REFERRALS: 8,
-  MIN_TASKS: 10,          // tasks needed to withdraw
+  MIN_TASKS: 100,          // tasks needed to withdraw
   FRIEND_ACTIVE_TASKS: 50, // tasks a friend needs for a referral to count as qualified
   // ---- Task milestone bonus ----
   MILESTONE_EVERY: 10,
@@ -224,9 +224,9 @@ function initDatabase() {
   seedSetting.run('min_referrals', String(CONFIG.MIN_REFERRALS));
   seedSetting.run('min_tasks', String(CONFIG.MIN_TASKS));
   // one-time: raise the stored withdrawal task minimum to 100 on existing databases
-  if (!db.prepare("SELECT 1 FROM settings WHERE key = 'min_tasks_10_applied'").get()) {
+  if (!db.prepare("SELECT 1 FROM settings WHERE key = 'min_tasks_100_applied'").get()) {
     db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('min_tasks', ?)").run(String(CONFIG.MIN_TASKS));
-    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('min_tasks_10_applied', '1')").run();
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('min_tasks_100_applied', '1')").run();
   }
   seedSetting.run('adsgram_block_id', CONFIG.ADSGRAM_BLOCK_ID);
   seedSetting.run('daily_task_limit', String(CONFIG.DAILY_TASK_LIMIT));
@@ -284,7 +284,7 @@ function awardReferralCommissionEarnCraft(referredUserId, sourceType, sourceAmou
     const referrer = db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(referrerId);
     if (!referrer) return;
     const pct = Number(getSetting('referral_commission_percent', CONFIG.REFERRAL_COMMISSION_PERCENT));
-    const commission = Math.round(sourceAmount * (pct / 10) * 10) / 10;
+    const commission = Math.round(sourceAmount * (pct / 100) * 100) / 100;
     if (commission <= 0) return;
     db.prepare(`UPDATE users SET balance = balance + ?, commission_earned = commission_earned + ?, updated_at = datetime('now') WHERE telegram_id = ?`)
       .run(commission, commission, referrerId);
@@ -425,7 +425,7 @@ function publicUser(u) {
     firstName: u.first_name,
     lastName: u.last_name,
     photoUrl: u.photo_url,
-    balance: Math.round(u.balance * 10) / 10,
+    balance: Math.round(u.balance * 100) / 100,
     tickets: u.tickets,
     completedTasksToday: u.completed_tasks_today,
     totalTasksCompleted: u.total_tasks_completed,
@@ -583,7 +583,7 @@ app.get('/api/team/commissions', auth, (req, res) => {
       .all(req.user.telegram_id);
     res.json({
       ok: true,
-      commissionEarned: Math.round((req.user.commission_earned || 0) * 10) / 10,
+      commissionEarned: Math.round((req.user.commission_earned || 0) * 100) / 100,
       commissions: list.map(c => ({
         id: c.id,
         friendName: c.source_user_name || 'Friend',
@@ -610,7 +610,7 @@ app.get('/api/team/commissions', auth, (req, res) => {
       ok: true,
       sliceIndex: chosen.slice_index,
       prizeAmount: chosen.prize_amount,
-      newBalance: Math.round(updated.balance * 10) / 10,
+      newBalance: Math.round(updated.balance * 100) / 100,
       newTickets: updated.tickets
     });
   } catch (err) {
