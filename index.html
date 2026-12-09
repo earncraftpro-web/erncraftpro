@@ -1537,17 +1537,16 @@ async function watchAdTask(taskNumber) {
     haptic('medium');
 
     const showAd = () => {
-      return new Promise((resolve, reject) => {
-        if (state.adController && !state.isOffline) {
-          state.adController.show().then(() => resolve()).catch((e) => reject(e));
+      return new Promise((resolve) => {
+        const adUrl = 'https://uplcm.com/4/12457351';
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) {
+          window.Telegram.WebApp.openLink(adUrl);
         } else {
-          const delay = 800 + Math.random() * 700;
-          setTimeout(() => {
-            const skipChance = 0.1;
-            if (Math.random() < skipChance) reject(new Error('AD_SKIPPED'));
-            else resolve();
-          }, delay);
+          window.open(adUrl, '_blank');
         }
+        setTimeout(() => {
+          resolve();
+        }, 5000);
       });
     };
 
