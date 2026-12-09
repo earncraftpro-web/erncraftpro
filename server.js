@@ -20,7 +20,7 @@ const CONFIG = {
   BOT_USERNAME: 'EARNCRAFTPRO_bot',
   WEBAPP_URL: 'https://erncraftpro.onrender.com',
   ADMIN_TELEGRAM_ID:6431033307 ,
-  ADSGRAM_BLOCK_ID: 'PASTE_YOUR_ADSGRAM_BLOCK_ID_HERE',
+  ADSGRAM_BLOCK_ID: '',
   PORT: process.env.PORT || 3000,
   // ---- Official channel join reward ----
   OFFICIAL_CHANNEL_URL: 'https://t.me/earncraftpro',
