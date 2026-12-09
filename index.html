@@ -1750,13 +1750,10 @@ async function channelJoinFlow() {
       toast(t('channelClaimedMsg'), 2200);
       return;
     }
-        const url = 'https://t.me/earncraftpro;
-    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-      window.Telegram.WebApp.openTelegramLink(url);
-    } else {
-      window.open(url, '_blank');
-    }
-
+    const linkRes = await api('/api/channel/link', {}, 'GET');
+    const url = linkRes.url || 'https://t.me/earncraftpro';
+    if (state.tg && state.tg.openTelegramLink) state.tg.openTelegramLink(url);
+    else window.open(url, '_blank');
 
     setTimeout(() => {
       openModal(`
